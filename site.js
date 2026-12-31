@@ -27,3 +27,24 @@ function adjust(delta){bpm=Math.max(30,Math.min(240,bpm+delta));$('output').valu
 $('#minus').onclick=()=>adjust(-5)
 $('#plus').onclick=()=>adjust(5)
 document.onvisibilitychange=()=>{if(document.hidden)stop()}
+const strip=$('#strip'), slides=[...strip.children], pause=$('#pause')
+let current=0, auto=!matchMedia('(prefers-reduced-motion: reduce)').matches, interval, startX
+function move(step){
+ current=(current+step+slides.length)%slides.length
+ strip.style.transform='translateX('+(-100*current)+'%)'
+ slides.forEach((img,i)=>img.setAttribute('aria-hidden',i!==current))
+ $('#position').textContent=(current+1)+' / '+slides.length
+}
+function schedule(){
+ clearInterval(interval)
+ pause.textContent=auto?'Ⅱ':'▶'
+ pause.setAttribute('aria-label',auto?'Pause slideshow':'Play slideshow')
+ if(auto)interval=setInterval(()=>{if(!document.hidden)move(1)},5000)
+}
+function manual(step){move(step);auto=false;schedule()}
+$('#prev').onclick=()=>manual(-1)
+$('#next').onclick=()=>manual(1)
+pause.onclick=()=>{auto=!auto;schedule()}
+strip.ontouchstart=e=>startX=e.touches[0].clientX
+strip.ontouchend=e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45)manual(dx<0?1:-1)}
+schedule()
